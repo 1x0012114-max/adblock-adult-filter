@@ -1,7 +1,7 @@
 id=adblock_hosts
 name=AdBlock & Adult Filter
-version=v3.0
-versionCode=4
+version=v3.1
+versionCode=5
 author=1x0012114-max (Dev contact: 01080561692)
 description=Blocks ads, trackers and adult sites. Reboot to activate.
 updateJson=https://raw.githubusercontent.com/USERNAME/REPO/main/update.json
