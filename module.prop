@@ -4,4 +4,4 @@ version=v3.0
 versionCode=4
 author=RootTools
 description=Blocks ads, trackers and adult sites. Reboot to activate.
-updateJson=https://raw.githubusercontent.com/USERNAME/REPO/main/update.json
+updateJson=https://raw.githubusercontent.com/1x0012114-max/adblock-adult-filter/main/update.json
