@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdBlock & Adult Filter</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#262b35; --txt:#e8eaf0; --mut:#8a91a0; --acc:#3ecf8e; --red:#ef5b5b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px 16px 40px; background:var(--bg); color:var(--txt);
+         font-family: system-ui, "Noto Sans Arabic", sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--mut); font-size:13px; margin-bottom:18px; }
+  .stat { background:linear-gradient(135deg,#1d3b2f,#16241f); border-radius:16px; padding:18px; margin-bottom:16px; text-align:center; }
+  .stat b { display:block; font-size:34px; color:var(--acc); }
+  .stat span { color:#b7d8c8; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:4px 16px; margin-bottom:16px; }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line); gap:12px; }
+  .row:last-child { border-bottom:none; }
+  .row small { display:block; color:var(--mut); font-size:12px; margin-top:3px; }
+  .sw { position:relative; width:50px; height:28px; flex:none; }
+  .sw input { opacity:0; width:0; height:0; }
+  .sl { position:absolute; inset:0; background:#3a404d; border-radius:28px; transition:.2s; }
+  .sl:before { content:""; position:absolute; width:22px; height:22px; top:3px; right:3px; background:#fff; border-radius:50%; transition:.2s; }
+  input:checked + .sl { background:var(--acc); }
+  input:checked + .sl:before { transform:translateX(-22px); }
+  h2 { font-size:15px; margin:14px 0 8px; }
+  .inp { display:flex; gap:8px; margin-bottom:10px; }
+  input[type=text] { flex:1; background:#0f1115; border:1px solid var(--line); color:var(--txt);
+         border-radius:10px; padding:10px; font-size:14px; direction:ltr; }
+  button { background:var(--acc); color:#06140d; border:none; border-radius:10px; padding:10px 14px; font-weight:600; font-size:14px; }
+  button.sec { background:#2a303b; color:var(--txt); }
+  button.big { width:100%; padding:14px; font-size:15px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding-bottom:14px; }
+  .chip { background:#232833; border-radius:20px; padding:5px 10px; font-size:12px; direction:ltr; display:flex; gap:6px; align-items:center; }
+  .chip a { color:var(--red); text-decoration:none; font-weight:bold; }
+  .empty { color:var(--mut); font-size:12px; padding-bottom:14px; }
+  #res { font-size:13px; padding-bottom:14px; }
+  #log { white-space:pre-wrap; font-family:monospace; font-size:12px; color:var(--mut); margin-top:10px; direction:ltr; text-align:left; }
+  .busy { opacity:.5; pointer-events:none; }
+</style>
+</head>
+<body>
+<h1>🛡️ مانع الإعلانات والمواقع الإباحية</h1>
+<div class="sub" id="last">...</div>
+
+<div class="stat"><b id="count">—</b><span>دومين محظور دلوقتي</span></div>
+
+<div class="card" id="pinCard">
+  <h2 id="lockTitle">🔓 الحماية مش مقفولة</h2>
+  <div class="sub" id="lockSub" style="margin-bottom:10px">حط رقم سري (PIN) عشان محدش يقدر يقفل الحظر أو يغيّر الإعدادات من غيره.</div>
+  <div class="inp"><input type="password" inputmode="numeric" id="pin" placeholder="الرقم السري الحالي" style="direction:ltr"></div>
+  <div class="inp"><input type="password" inputmode="numeric" id="newpin" placeholder="رقم سري جديد (4 أرقام أو أكتر)"><button onclick="savePin()">حفظ</button></div>
+  <div class="empty" style="padding-bottom:12px">عشان تشيل القفل: اكتب الرقم الحالي، وسيب خانة الجديد فاضية، ودوس حفظ.</div>
+</div>
+
+<div class="card">
+  <div class="row"><div>منع الإعلانات والتتبع<small>حوالي 80 ألف دومين إعلانات وتتبع</small></div>
+    <label class="sw"><input type="checkbox" id="ADS"><span class="sl"></span></label></div>
+  <div class="row"><div>حظر المواقع الإباحية<small>حوالي 77 ألف موقع إباحي</small></div>
+    <label class="sw"><input type="checkbox" id="ADULT"><span class="sl"></span></label></div>
+  <div class="row"><div>الوضع الصارم (Family DNS)<small>كل الإنترنت بيعدّي على فلتر عائلي، حتى لو حد غيّر الـ DNS أو قفله، ومفيش متصفح يقدر يعدّي منه</small></div>
+    <label class="sw"><input type="checkbox" id="FAMILYDNS"><span class="sl"></span></label></div>
+</div>
+
+<div class="card">
+  <h2>🔍 اختبر موقع</h2>
+  <div class="inp"><input type="text" id="test" placeholder="example.com"><button class="sec" onclick="testDomain()">اختبر</button></div>
+  <div id="res"></div>
+</div>
+
+<div class="card">
+  <h2>⛔ احظر موقع بإيدك</h2>
+  <div class="inp"><input type="text" id="blk" placeholder="site.com"><button onclick="addTo('block','blk')">حظر</button></div>
+  <div class="chips" id="blockList"></div>
+</div>
+
+<div class="card">
+  <h2>✅ استثناءات (مواقع متتحظرش) — محتاجة الرقم السري</h2>
+  <div class="inp"><input type="text" id="alw" placeholder="site.com"><button class="sec" onclick="addTo('allow','alw')">سماح</button></div>
+  <div class="chips" id="allowList"></div>
+</div>
+
+<button class="big" onclick="update()">⬇️ تحديث القوايم دلوقتي</button>
+<div id="log"></div>
+
+<script>
+const MOD = "/data/adb/modules/adblock_hosts";
+
+function exec(cmd) {
+  return new Promise(resolve => {
+    if (typeof ksu === "undefined") { resolve({errno:1, stdout:"", stderr:"WebUI not supported"}); return; }
+    const cb = "cb_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    window[cb] = (errno, stdout, stderr) => { delete window[cb]; resolve({errno, stdout, stderr}); };
+    ksu.exec(cmd, "{}", cb);
+  });
+}
+function toast(m) { try { ksu.toast(m); } catch (e) {} }
+function clean(d) {
+  d = (d || "").trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
+  return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d) ? d : "";
+}
+function pin() { return (document.getElementById("pin").value || "").replace(/\D/g, ""); }
+function wrong(r) { if (r.stdout.includes("WRONG_PIN")) { toast("الرقم السري غلط"); return true; } return false; }
+function busy(on) { document.body.classList.toggle("busy", on); }
+
+async function load() {
+  const r = await exec(`cat ${MOD}/config | grep -v PINHASH; grep -q "^PINHASH=." ${MOD}/config && echo PINHASH=1; echo "COUNT=$(cat ${MOD}/count 2>/dev/null)"; echo "LAST=$(cat ${MOD}/last_update 2>/dev/null)"`);
+  if (r.errno) { document.getElementById("last").textContent = "افتح الصفحة دي من KernelSU أو APatch أو تطبيق WebUI X / MMRL"; return; }
+  const cfg = {};
+  r.stdout.split("\n").forEach(l => { const [k, v] = l.split("="); if (k) cfg[k.trim()] = (v || "").trim(); });
+  ["ADS", "ADULT", "FAMILYDNS"].forEach(k => document.getElementById(k).checked = cfg[k] === "1");
+  const locked = !!cfg.PINHASH;
+  document.getElementById("lockTitle").textContent = locked ? "🔒 الحماية مقفولة برقم سري" : "🔓 الحماية مش مقفولة";
+  document.getElementById("lockSub").textContent = locked
+    ? "محدش يقدر يقفل الحظر أو يشيل الإضافة من Magisk من غير الرقم السري. اكتبه هنا قبل ما تغيّر أي إعداد."
+    : "حط رقم سري (PIN) عشان محدش يقدر يقفل الحظر أو يغيّر الإعدادات من غيره.";
+  document.getElementById("count").textContent = Number(cfg.COUNT || 0).toLocaleString("en");
+  if (cfg.LAST) document.getElementById("last").textContent = "آخر تحديث للقوايم: " + new Date(cfg.LAST * 1000).toLocaleDateString("ar-EG");
+  loadList("block"); loadList("allow");
+}
+
+async function loadList(name) {
+  const r = await exec(`cat ${MOD}/custom/${name}.txt`);
+  const items = r.stdout.split("\n").map(s => s.trim()).filter(Boolean);
+  const el = document.getElementById(name + "List");
+  el.innerHTML = items.length ? "" : '<div class="empty">مفيش حاجة لسه</div>';
+  items.forEach(d => {
+    const c = document.createElement("div"); c.className = "chip";
+    c.textContent = d;
+    const x = document.createElement("a"); x.href = "#"; x.textContent = "×";
+    x.onclick = e => { e.preventDefault(); removeFrom(name, d); };
+    c.appendChild(x); el.appendChild(c);
+  });
+}
+
+async function addTo(name, inputId) {
+  const inp = document.getElementById(inputId);
+  const d = clean(inp.value);
+  if (!d) { toast("اكتب دومين صحيح زي site.com"); return; }
+  busy(true);
+  const r = await exec(`sh ${MOD}/list.sh add ${name} ${d} ${pin()}`);
+  busy(false);
+  if (wrong(r)) return;
+  inp.value = ""; toast("تم"); load();
+}
+
+async function removeFrom(name, d) {
+  if (!clean(d)) return;
+  busy(true);
+  const r = await exec(`sh ${MOD}/list.sh del ${name} ${d} ${pin()}`);
+  busy(false);
+  if (wrong(r)) return;
+  load();
+}
+
+async function savePin() {
+  const np = (document.getElementById("newpin").value || "").replace(/\D/g, "");
+  if (np && np.length < 4) { toast("الرقم لازم يكون 4 أرقام أو أكتر"); return; }
+  busy(true);
+  const r = await exec(`sh ${MOD}/setpin.sh '${pin()}' '${np}'`);
+  busy(false);
+  if (wrong(r)) return;
+  document.getElementById("newpin").value = "";
+  toast(r.stdout.includes("LOCKED") ? "اتقفلت بالرقم السري 🔒" : "القفل اتشال");
+  load();
+}
+
+async function testDomain() {
+  const d = clean(document.getElementById("test").value);
+  const res = document.getElementById("res");
+  if (!d) { res.textContent = "اكتب دومين صحيح"; return; }
+  const r = await exec(`grep -qE '^0\\.0\\.0\\.0 (www\\.)?${d.replace(/\./g, "\\.")}$' ${MOD}/system/etc/hosts && echo BLOCKED || echo OPEN`);
+  res.innerHTML = r.stdout.includes("BLOCKED")
+    ? `<span style="color:var(--acc)">✅ ${d} محظور</span>`
+    : `<span style="color:var(--red)">⚠️ ${d} مش محظور، تقدر تحظره من تحت</span>`;
+}
+
+async function update() {
+  const log = document.getElementById("log");
+  log.textContent = "جاري التحميل... ممكن ياخد دقيقة";
+  busy(true);
+  const r = await exec(`sh ${MOD}/update.sh 2>&1`);
+  log.textContent = r.stdout + r.stderr;
+  busy(false); toast("تم التحديث"); load();
+}
+
+["ADS", "ADULT", "FAMILYDNS"].forEach(k => {
+  document.getElementById(k).addEventListener("change", async e => {
+    busy(true);
+    const r = await exec(`sh ${MOD}/setcfg.sh ${k} ${e.target.checked ? 1 : 0} ${pin()}`);
+    busy(false);
+    if (!wrong(r)) toast("تم الحفظ");
+    load();
+  });
+});
+
+load();
+</script>
+</body>
+</html>

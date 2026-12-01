@@ -1,0 +1,5 @@
+*.log
+count
+system/etc/hosts
+lists/ads.txt
+lists/adult.txt
