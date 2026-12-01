@@ -3,6 +3,8 @@
 A systemless Magisk/KernelSU/APatch module that blocks ads, trackers, and adult
 websites across the whole device. Built for Android phones with root.
 
+**⬇️ Download:** [AdBlock-Filter.zip](https://github.com/1x0012114-max/adblock-adult-filter/raw/main/AdBlock-Filter.zip)
+
 ## Features
 
 - Blocks ~80,000 ad & tracker domains and ~77,000 adult-site domains (StevenBlack lists)
@@ -17,7 +19,7 @@ websites across the whole device. Built for Android phones with root.
 
 ## Install
 
-1. Download the latest `AdBlock-Filter.zip` from the Releases page.
+1. Download [AdBlock-Filter.zip](https://github.com/1x0012114-max/adblock-adult-filter/raw/main/AdBlock-Filter.zip).
 2. In Magisk / KernelSU / APatch: **Modules → Install from storage** → pick the zip.
 3. Reboot.
 4. Turn **off** "Systemless hosts" in Magisk settings if it is on.
